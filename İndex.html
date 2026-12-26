@@ -1,0 +1,1987 @@
+```html
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATÖLYE MESAİ — Vardiya & Mola Zamanlayıcısı</title>
+
+  <!-- Google Fonts: Space Grotesk & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            gunmetal: {
+              950: '#0d1013',
+              900: '#121518',
+              850: '#161a1f',
+              800: '#1a1e23',
+              750: '#20252c',
+              700: '#272d36',
+              600: '#353d49',
+            },
+            brass: {
+              400: '#f3b65e',
+              500: '#e69f45',
+              600: '#c9822b',
+            },
+            sage: {
+              400: '#52c493',
+              500: '#3fa97b',
+              600: '#2e8660',
+            },
+            copper: {
+              400: '#e88b5a',
+              500: '#d97742',
+              600: '#b55b2c',
+            },
+            chalk: '#f0ece2',
+            steel: '#8e97a3',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --accent: #e69f45;
+      --accent-bright: #f3b65e;
+      --accent-glow: rgba(230, 159, 69, 0.22);
+      --accent-soft: rgba(230, 159, 69, 0.1);
+    }
+
+    body[data-mode="work"] {
+      --accent: #e69f45;
+      --accent-bright: #f3b65e;
+      --accent-glow: rgba(230, 159, 69, 0.22);
+      --accent-soft: rgba(230, 159, 69, 0.1);
+    }
+    body[data-mode="tea"] {
+      --accent: #3fa97b;
+      --accent-bright: #52c493;
+      --accent-glow: rgba(63, 169, 123, 0.24);
+      --accent-soft: rgba(63, 169, 123, 0.11);
+    }
+    body[data-mode="lunch"] {
+      --accent: #d97742;
+      --accent-bright: #e88b5a;
+      --accent-glow: rgba(217, 119, 66, 0.24);
+      --accent-soft: rgba(217, 119, 66, 0.11);
+    }
+    body[data-mode="custom"] {
+      --accent: #6c9bcf;
+      --accent-bright: #8bb4e3;
+      --accent-glow: rgba(108, 155, 207, 0.24);
+      --accent-soft: rgba(108, 155, 207, 0.11);
+    }
+    body[data-mode="paydos"] {
+      --accent: #e69f45;
+      --accent-bright: #f5c678;
+      --accent-glow: rgba(230, 159, 69, 0.3);
+      --accent-soft: rgba(230, 159, 69, 0.14);
+    }
+
+    body {
+      background-color: #121518;
+      color: #f0ece2;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      background-image:
+        radial-gradient(circle at 20% 0%, var(--accent-soft), transparent 45%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px, 28px 28px;
+      transition: background-image 0.6s ease;
+      overflow-x: hidden;
+    }
+
+    /* Industrial Panel Surface */
+    .panel {
+      background: linear-gradient(180deg, #1b2026 0%, #161a1f 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 14px 36px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .panel-inset {
+      background: #121518;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Tactile Industrial Buttons */
+    .btn-tactile {
+      transition: transform 0.08s ease, box-shadow 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .btn-tactile:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn-primary-accent {
+      background: linear-gradient(180deg, var(--accent-bright) 0%, var(--accent) 100%);
+      color: #121518;
+      box-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.5),
+        0 0 24px var(--accent-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .btn-primary-accent:hover {
+      filter: brightness(1.06);
+    }
+    .btn-primary-accent:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.5), 0 0 12px var(--accent-glow);
+    }
+
+    /* Status LEDs */
+    .led {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      display: inline-block;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .led-running {
+      background-color: var(--accent-bright);
+      box-shadow: 0 0 10px var(--accent-bright), 0 0 4px #fff;
+      animation: ledPulse 1.8s ease-in-out infinite;
+    }
+    .led-paused {
+      background-color: #e05252;
+      box-shadow: 0 0 8px rgba(224, 82, 82, 0.7);
+    }
+    .led-idle {
+      background-color: #5b6470;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
+    }
+
+    @keyframes ledPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.92); }
+    }
+
+    /* Gear Rotation */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinSlowReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    .gear-spin {
+      transform-origin: center;
+      animation: spinSlow 24s linear infinite;
+      animation-play-state: paused;
+    }
+    .gear-spin-rev {
+      transform-origin: center;
+      animation: spinSlowReverse 18s linear infinite;
+      animation-play-state: paused;
+    }
+    .is-running .gear-spin,
+    .is-running .gear-spin-rev {
+      animation-play-state: running;
+    }
+
+    /* Organic Steam Animation */
+    @keyframes steamRise {
+      0% { transform: translateY(6px) scaleX(0.9); opacity: 0; }
+      25% { opacity: 0.65; }
+      75% { opacity: 0.35; }
+      100% { transform: translateY(-22px) scaleX(1.15); opacity: 0; }
+    }
+    .steam-1 { animation: steamRise 3.2s ease-in-out infinite; }
+    .steam-2 { animation: steamRise 3.8s ease-in-out 0.9s infinite; }
+    .steam-3 { animation: steamRise 3.4s ease-in-out 1.7s infinite; }
+
+    /* Tea Spoon Stir Animation */
+    @keyframes spoonStir {
+      0% { transform: rotate(0deg) translateX(0); }
+      20% { transform: rotate(-14deg) translateX(-4px); }
+      45% { transform: rotate(12deg) translateX(4px); }
+      70% { transform: rotate(-10deg) translateX(-3px); }
+      100% { transform: rotate(0deg) translateX(0); }
+    }
+    .stirring #tea-spoon-group {
+      transform-origin: 108px 72px;
+      animation: spoonStir 0.65s ease-in-out;
+    }
+
+    @keyframes teaRipple {
+      0% { transform: scaleX(0.6); opacity: 0.9; }
+      100% { transform: scaleX(1.25); opacity: 0; }
+    }
+    .stirring .tea-ripple-ring {
+      transform-origin: 100px 66px;
+      animation: teaRipple 0.65s ease-out;
+    }
+
+    /* Paydos Stamp Slam */
+    @keyframes stampSlam {
+      0% { transform: scale(2.4) rotate(-14deg); opacity: 0; }
+      65% { transform: scale(0.94) rotate(-6deg); opacity: 1; }
+      82% { transform: scale(1.03) rotate(-7deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+    }
+    .stamp-animate {
+      animation: stampSlam 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Tabular numbers */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #121518;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2f3640;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #46505e;
+    }
+
+    /* Zen Mode */
+    body.zen-mode #right-column,
+    body.zen-mode #puantaj-card,
+    body.zen-mode #preset-bar {
+      display: none !important;
+    }
+    body.zen-mode #main-grid {
+      grid-template-columns: 1fr !important;
+      max-width: 780px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      background: #272d36;
+      height: 5px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+      cursor: pointer;
+      border: 2px solid #121518;
+      box-shadow: 0 0 6px var(--accent-glow);
+    }
+  </style>
+</head>
+<body data-mode="work" class="min-h-screen text-chalk antialiased selection:bg-brass-500/30 selection:text-chalk">
+
+  <!-- TOP HEADER BAR -->
+  <header class="border-b border-white/10 bg-gunmetal-950/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-gunmetal-800 border border-white/10 flex items-center justify-center shadow-inner relative overflow-hidden">
+          <svg class="w-5 h-5 text-[var(--accent-bright)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-wider uppercase text-chalk leading-none">ATÖLYE MESAİ</h1>
+            <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-widest px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-steel">V2.4</span>
+          </div>
+          <p class="text-xs text-steel leading-tight mt-0.5">Vardiya &amp; Mola Zamanlayıcısı</p>
+        </div>
+      </div>
+
+      <!-- Header Controls: Ambient Audio, Notifications, Zen Mode -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Ambient Sound Control -->
+        <div class="flex items-center gap-1.5 bg-gunmetal-800/90 border border-white/10 rounded-lg px-2.5 py-1.5">
+          <button id="btn-mute" title="Sesi Aç / Kapat" class="text-steel hover:text-chalk transition-colors p-0.5">
+            <svg id="icon-sound-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" class="w-4 h-4 hidden text-red-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+          <select id="ambient-select" class="bg-transparent text-xs font-medium text-chalk focus:outline-none cursor-pointer pr-1">
+            <option value="off" class="bg-gunmetal-900">Ortam: Kapalı</option>
+            <option value="rain" class="bg-gunmetal-900">Hafif Yağmur</option>
+            <option value="workshop" class="bg-gunmetal-900">Atölye Uğultusu</option>
+            <option value="clock" class="bg-gunmetal-900">Saat Tıkırtısı</option>
+          </select>
+          <input id="ambient-volume" type="range" min="0" max="1" step="0.05" value="0.35" class="w-14 sm:w-16 hidden sm:block" title="Ortam Sesi Seviyesi" />
+        </div>
+
+        <!-- Notification Toggle -->
+        <button id="btn-notify" title="Masaüstü Bildirimleri" class="btn-tactile bg-gunmetal-800 hover:bg-gunmetal-750 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-medium text-steel hover:text-chalk flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="hidden md:inline" id="notify-label">Bildirim</span>
+        </button>
+
+        <!-- Zen Mode Toggle -->
+        <button id="btn-zen" title="Odak Modu (Sade Görünüm)" class="btn-tactile bg-gunmetal-800 hover:bg-gunmetal-750 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-medium text-steel hover:text-chalk flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+          </svg>
+          <span id="zen-label">Odak Modu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKBENCH CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
+
+    <!-- PRESET BAR -->
+    <div id="preset-bar" class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-mono uppercase tracking-wider text-steel mr-1">Program Şablonu:</span>
+        <button data-preset="full8" class="preset-btn btn-tactile text-xs font-medium px-3 py-1.5 rounded-lg border border-white/10 bg-gunmetal-800 hover:bg-gunmetal-750 text-chalk">
+          8 Saat Tam Mesai
+        </button>
+        <button data-preset="warmup6" class="preset-btn btn-tactile text-xs font-medium px-3 py-1.5 rounded-lg border border-white/10 bg-gunmetal-800 hover:bg-gunmetal-750 text-steel hover:text-chalk">
+          6 Saat Isınma
+        </button>
+        <button data-preset="sprint45" class="preset-btn btn-tactile text-xs font-medium px-3 py-1.5 rounded-lg border border-white/10 bg-gunmetal-800 hover:bg-gunmetal-750 text-steel hover:text-chalk">
+          Hızlı Blok (4×45)
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label class="flex items-center gap-2 text-xs text-steel cursor-pointer select-none bg-gunmetal-800/70 border border-white/10 rounded-lg px-3 py-1.5">
+          <input id="toggle-auto-next" type="checkbox" class="accent-[var(--accent)] w-3.5 h-3.5 rounded cursor-pointer" />
+          <span>Otomatik Geçiş</span>
+        </label>
+        <button id="btn-open-editor-top" class="btn-tactile text-xs font-medium px-3 py-1.5 rounded-lg border border-brass-500/40 bg-brass-500/10 hover:bg-brass-500/20 text-brass-400 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+          <span>Vardiyaları Düzenle</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 2-COLUMN WORKBENCH GRID -->
+    <div id="main-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT COLUMN (MAIN TIMER + SVG STAGE + PUANTAJ) -->
+      <section class="lg:col-span-7 flex flex-col gap-5">
+
+        <!-- MAIN CHRONOGRAPH CARD -->
+        <div id="timer-card" class="panel rounded-2xl p-5 sm:p-7 relative overflow-hidden">
+          <!-- Subtle top accent bar -->
+          <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[var(--accent)] to-transparent opacity-80"></div>
+
+          <!-- Top Status Strip -->
+          <div class="flex items-center justify-between gap-3 mb-5">
+            <div class="flex items-center gap-2.5">
+              <span id="status-led" class="led led-idle"></span>
+              <span id="status-text" class="text-xs font-mono uppercase tracking-widest text-steel">HAZIR • BEKLEMEDE</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="block-step-badge" class="text-xs font-mono px-2.5 py-1 rounded-md bg-gunmetal-900 border border-white/10 text-steel">
+                BLOK 1 / 7
+              </span>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE SVG STAGE + CHRONOGRAPH -->
+          <div id="active-timer-view" class="flex flex-col items-center">
+            <!-- Current Shift Title & Note -->
+            <div class="text-center mb-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-soft)] border border-[var(--accent)]/30 mb-2">
+                <span id="block-type-label" class="text-[11px] font-mono font-semibold uppercase tracking-widest text-[var(--accent-bright)]">VARDİYA (DERS)</span>
+              </div>
+              <h2 id="current-block-name" class="text-2xl sm:text-3xl font-bold tracking-tight text-chalk">1. Vardiya</h2>
+              <p id="current-block-note" class="text-sm text-steel mt-1">Ağır Ders (AYT Mat / Fen)</p>
+            </div>
+
+            <!-- CIRCULAR CHRONOGRAPH WITH INTEGRATED SVG ARTWORK -->
+            <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center my-1 select-none">
+              <!-- Outer Progress SVG -->
+              <svg class="w-full h-full -rotate-90 drop-shadow-[0_0_24px_var(--accent-glow)]" viewBox="0 0 260 260">
+                <!-- Background metallic ring -->
+                <circle cx="130" cy="130" r="118" fill="#121518" stroke="rgba(255,255,255,0.06)" stroke-width="2" />
+                <!-- Tick marks ring -->
+                <circle cx="130" cy="130" r="108" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6" stroke-dasharray="2 9.31" />
+                <!-- Track -->
+                <circle cx="130" cy="130" r="118" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="7" />
+                <!-- Active Progress Arc -->
+                <circle id="progress-ring" cx="130" cy="130" r="118" fill="none" stroke="var(--accent-bright)" stroke-width="7" stroke-linecap="round"
+                  stroke-dasharray="741.4" stroke-dashoffset="0" style="transition: stroke-dashoffset 0.35s linear, stroke 0.4s ease;" />
+              </svg>
+
+              <!-- Center Stage Content -->
+              <div class="absolute inset-0 flex flex-col items-center justify-center px-6">
+                <!-- Dynamic Mini SVG Illustration (Work Gear / Interactive Tea / Lunch Bowl) -->
+                <div id="svg-stage" class="mb-1.5 flex items-center justify-center h-16">
+                  <!-- Rendered dynamically by JS based on mode -->
+                </div>
+
+                <!-- Countdown Digits -->
+                <div id="timer-display" class="font-mono text-4xl sm:text-5xl font-bold tracking-tight text-chalk tabular-nums leading-none">
+                  02:00:00
+                </div>
+
+                <!-- Subtle sub-info -->
+                <div id="timer-subinfo" class="mt-2 text-[11px] font-mono text-steel tracking-wider uppercase">
+                  120 DK PLANLI
+                </div>
+              </div>
+            </div>
+
+            <!-- PRIMARY & SECONDARY CONTROLS -->
+            <div class="w-full mt-5 flex flex-col items-center gap-3">
+              <!-- Main Action Row -->
+              <div class="flex items-center justify-center gap-2.5 sm:gap-3 w-full">
+                <button id="btn-prev" title="Önceki Blok" class="btn-tactile p-3 rounded-xl bg-gunmetal-800 hover:bg-gunmetal-750 border border-white/10 text-steel hover:text-chalk">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="19 20 9 12 19 4 19 20"></polygon>
+                    <line x1="5" y1="19" x2="5" y2="5"></line>
+                  </svg>
+                </button>
+
+                <button id="btn-start-pause" class="btn-tactile btn-primary-accent px-8 sm:px-10 py-3.5 rounded-xl font-bold text-sm sm:text-base tracking-wide uppercase flex items-center gap-2.5 min-w-[175px] justify-center">
+                  <svg id="icon-play" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                  </svg>
+                  <svg id="icon-pause" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="6" y="4" width="4" height="16"></rect>
+                    <rect x="14" y="4" width="4" height="16"></rect>
+                  </svg>
+                  <span id="start-pause-text">BAŞLAT</span>
+                </button>
+
+                <button id="btn-next" title="Sonraki Blok" class="btn-tactile p-3 rounded-xl bg-gunmetal-800 hover:bg-gunmetal-750 border border-white/10 text-steel hover:text-chalk">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="5 4 15 12 5 20 5 4"></polygon>
+                    <line x1="19" y1="5" x2="19" y2="19"></line>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Fine Adjustments Row -->
+              <div class="flex flex-wrap items-center justify-center gap-2">
+                <button id="btn-minus5" class="btn-tactile text-xs font-mono px-3 py-1.5 rounded-lg bg-gunmetal-800 hover:bg-gunmetal-750 border border-white/10 text-steel hover:text-chalk">
+                  -5 dk
+                </button>
+                <button id="btn-reset" class="btn-tactile text-xs font-medium px-3 py-1.5 rounded-lg bg-gunmetal-800 hover:bg-gunmetal-750 border border-white/10 text-steel hover:text-chalk flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="1 4 1 10 7 10"></polyline>
+                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                  </svg>
+                  <span>Sıfırla</span>
+                </button>
+                <button id="btn-plus5" class="btn-tactile text-xs font-mono px-3 py-1.5 rounded-lg bg-gunmetal-800 hover:bg-gunmetal-750 border border-white/10 text-steel hover:text-chalk">
+                  +5 dk
+                </button>
+                <span class="hidden sm:inline-block text-[11px] font-mono text-steel/70 ml-1">[Boşluk: Başlat/Duraklat]</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PAYDOS CELEBRATION VIEW (Hidden until all blocks finish) -->
+          <div id="paydos-view" class="hidden py-6 flex flex-col items-center text-center">
+            <div class="stamp-animate border-4 border-brass-400/90 rounded-xl px-6 py-3 mb-5 bg-brass-500/10 shadow-[0_0_40px_rgba(230,159,69,0.28)]">
+              <div class="text-xs font-mono uppercase tracking-[0.3em] text-brass-400">ATÖLYE KAPANDI</div>
+              <div class="text-2xl sm:text-3xl font-bold tracking-widest text-chalk mt-0.5">PAYDOS • MESAİ TAMAMLANDI</div>
+            </div>
+            <p class="text-sm sm:text-base text-steel max-w-md mb-6">
+              Bugünkü tezgâhı hakkıyla kapattın. Masayı toparla, yarının iş emrini bırak ve dükkanı kilitle — dinlenmeyi sonuna kadar hak ettin.
+            </p>
+            <div class="grid grid-cols-3 gap-3 w-full max-w-md mb-6">
+              <div class="panel-inset rounded-xl p-3">
+                <div class="text-[11px] font-mono text-steel uppercase">Net Mesai</div>
+                <div id="paydos-net-work" class="text-lg font-mono font-bold text-brass-400 mt-1">00:00:00</div>
+              </div>
+              <div class="panel-inset rounded-xl p-3">
+                <div class="text-[11px] font-mono text-steel uppercase">Vardiya</div>
+                <div id="paydos-shifts" class="text-lg font-mono font-bold text-sage-400 mt-1">4 / 4</div>
+              </div>
+              <div class="panel-inset rounded-xl p-3">
+                <div class="text-[11px] font-mono text-steel uppercase">İş Emri</div>
+                <div id="paydos-tasks" class="text-lg font-mono font-bold text-chalk mt-1">0 / 0</div>
+              </div>
+            </div>
+            <button id="btn-restart-day" class="btn-tactile btn-primary-accent px-6 py-3 rounded-xl font-bold text-sm uppercase tracking-wider">
+              Yeni Mesai Başlat
+            </button>
+          </div>
+
+          <!-- BREAK COMPANION CARD: USTA NOTU & 2 DK MOLA GÖREVİ (Shown prominently on breaks) -->
+          <div id="break-companion" class="hidden mt-6 pt-5 border-t border-white/10">
+            <div class="panel-inset rounded-xl p-4 relative overflow-hidden">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-mono uppercase tracking-widest text-[var(--accent-bright)] font-semibold">USTA NOTU</span>
+                  <span id="tea-stir-hint" class="hidden text-[11px] text-steel bg-white/5 px-2 py-0.5 rounded-full">
+                    İpucu: Çay bardağına tıkla ve karıştır
+                  </span>
+                </div>
+                <button id="btn-next-quote" title="Yeni Not Getir" class="text-xs font-mono text-steel hover:text-chalk flex items-center gap-1 px-2 py-1 rounded bg-white/5 hover:bg-white/10 transition-colors">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="23 4 23 10 17 10"></polyline>
+                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                  </svg>
+                  <span>Değiştir</span>
+                </button>
+              </div>
+              <p id="usta-quote-text" class="text-sm sm:text-[15px] text-chalk/95 leading-relaxed mt-2.5 font-medium">
+                "Çayı tazele patron, motor soğusun. Telefona yapışma, iki dakika uzağa bak."
+              </p>
+
+              <!-- 2 Dakikalık Mola Görevi Chip -->
+              <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/5">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-steel">2 Dakikalık Mola Görevi:</span>
+                <button id="btn-micro-task" class="group flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-soft)] hover:bg-[var(--accent)]/20 text-chalk transition-all">
+                  <span id="micro-task-check" class="w-4 h-4 rounded border border-[var(--accent-bright)] flex items-center justify-center text-[10px] text-gunmetal-950 font-bold transition-colors"></span>
+                  <span id="micro-task-text">1 büyük bardak su iç</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RETRO PUANTAJ KARTI (NET WORK METRICS) -->
+        <div id="puantaj-card" class="panel rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-brass-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <line x1="7" y1="8" x2="17" y2="8"></line>
+                <line x1="7" y1="12" x2="13" y2="12"></line>
+                <line x1="7" y1="16" x2="11" y2="16"></line>
+              </svg>
+              <h3 class="text-xs font-mono uppercase tracking-widest text-chalk font-semibold">PUANTAJ KARTI • CANLI KRONOMETRE</h3>
+            </div>
+            <button id="btn-reset-puantaj" class="text-[11px] font-mono text-steel hover:text-red-400 transition-colors">
+              Günü Sıfırla
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="panel-inset rounded-xl p-3">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-steel">Net Odak Süresi</div>
+              <div id="stat-net-work" class="font-mono text-lg sm:text-xl font-bold text-brass-400 tabular-nums mt-1">00:00:00</div>
+              <div class="text-[10px] text-steel/80 mt-0.5">Sadece aktif ders</div>
+            </div>
+            <div class="panel-inset rounded-xl p-3">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-steel">Planlı Ders</div>
+              <div id="stat-planned-work" class="font-mono text-lg sm:text-xl font-bold text-chalk tabular-nums mt-1">08:00</div>
+              <div class="text-[10px] text-steel/80 mt-0.5">Toplam vardiya</div>
+            </div>
+            <div class="panel-inset rounded-xl p-3">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-steel">Biten Vardiya</div>
+              <div id="stat-completed-shifts" class="font-mono text-lg sm:text-xl font-bold text-sage-400 tabular-nums mt-1">0 / 4</div>
+              <div class="text-[10px] text-steel/80 mt-0.5">Tamamlanan blok</div>
+            </div>
+            <div class="panel-inset rounded-xl p-3">
+              <div class="text-[10px] font-mono uppercase tracking-wider text-steel">Tahmini Paydos</div>
+              <div id="stat-eta" class="font-mono text-lg sm:text-xl font-bold text-copper-400 tabular-nums mt-1">--:--</div>
+              <div class="text-[10px] text-steel/80 mt-0.5">Kalan süreye göre</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN (VARDİYA ZİNCİRİ & GÜNLÜK İŞ EMRİ) -->
+      <aside id="right-column" class="lg:col-span-5 flex flex-col gap-5">
+
+        <!-- VARDİYA ZİNCİRİ PANEL -->
+        <div class="panel rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3.5">
+            <div>
+              <h3 class="text-xs font-mono uppercase tracking-widest text-chalk font-semibold">VARDİYA ZİNCİRİ</h3>
+              <p class="text-[11px] text-steel mt-0.5">Atlamak istediğin bloğa tıklayabilirsin</p>
+            </div>
+            <button id="btn-open-editor" class="btn-tactile text-xs font-medium px-2.5 py-1.5 rounded-lg bg-gunmetal-800 hover:bg-gunmetal-750 border border-white/10 text-brass-400 flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+              <span>Düzenle</span>
+            </button>
+          </div>
+
+          <div id="timeline-list" class="flex flex-col gap-2 max-h-[360px] overflow-y-auto pr-1">
+            <!-- Timeline items rendered by JS -->
+          </div>
+        </div>
+
+        <!-- GÜNLÜK İŞ EMRİ (TASK CHECKLIST) -->
+        <div class="panel rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-xs font-mono uppercase tracking-widest text-chalk font-semibold">GÜNLÜK İŞ EMRİ</h3>
+              <p class="text-[11px] text-steel mt-0.5">Tezgâha girecek konu ve testler</p>
+            </div>
+            <button id="btn-clear-done-tasks" class="text-[11px] font-mono text-steel hover:text-chalk transition-colors">
+              Bitenleri Temizle
+            </button>
+          </div>
+
+          <!-- Add Task Form -->
+          <form id="task-form" class="flex flex-col sm:flex-row gap-2 mb-3.5">
+            <input id="task-input" type="text" placeholder="Örn: AYT Mat Türev 2 test..." maxlength="80"
+              class="flex-1 bg-gunmetal-900 border border-white/10 focus:border-brass-500/70 rounded-lg px-3 py-2 text-xs sm:text-sm text-chalk placeholder:text-steel/60 focus:outline-none" />
+            <div class="flex gap-2">
+              <select id="task-shift-tag" class="bg-gunmetal-900 border border-white/10 rounded-lg px-2 py-2 text-xs text-steel focus:outline-none focus:border-brass-500/70">
+                <option value="Genel">Genel</option>
+                <option value="1. Vardiya">1. Vardiya</option>
+                <option value="2. Vardiya">2. Vardiya</option>
+                <option value="3. Vardiya">3. Vardiya</option>
+                <option value="4. Vardiya">4. Vardiya</option>
+              </select>
+              <button type="submit" class="btn-tactile px-3.5 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 text-gunmetal-950 font-bold text-xs uppercase tracking-wider">
+                Ekle
+              </button>
+            </div>
+          </form>
+
+          <!-- Task List -->
+          <div id="task-list" class="flex flex-col gap-1.5 max-h-[240px] overflow-y-auto pr-1">
+            <!-- Tasks rendered by JS -->
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- SHIFT EDITOR MODAL -->
+  <div id="editor-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="panel rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden border border-white/15">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between bg-gunmetal-900/60">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold tracking-wide text-chalk">VARDİYA DÜZENLEYİCİ</h2>
+          <p class="text-xs text-steel">Vardiyaları, molaları, süreleri ve sırayı dilediğin gibi ayarla</p>
+        </div>
+        <button id="btn-close-editor" class="p-2 rounded-lg text-steel hover:text-chalk hover:bg-white/5 transition-colors">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div id="editor-list" class="p-4 sm:p-5 overflow-y-auto flex-1 flex flex-col gap-3">
+        <!-- Editor rows rendered by JS -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-4 border-t border-white/10 bg-gunmetal-900/60 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-add-work" class="btn-tactile text-xs font-semibold px-3 py-2 rounded-lg bg-brass-500/15 hover:bg-brass-500/25 border border-brass-500/40 text-brass-400">
+            + Vardiya Ekle
+          </button>
+          <button id="btn-add-break" class="btn-tactile text-xs font-semibold px-3 py-2 rounded-lg bg-sage-500/15 hover:bg-sage-500/25 border border-sage-500/40 text-sage-400">
+            + Mola Ekle
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-cancel-editor" class="btn-tactile text-xs font-medium px-4 py-2 rounded-lg bg-gunmetal-800 hover:bg-gunmetal-750 border border-white/10 text-steel hover:text-chalk">
+            İptal
+          </button>
+          <button id="btn-save-editor" class="btn-tactile text-xs font-bold px-5 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 text-gunmetal-950 uppercase tracking-wider">
+            Kaydet &amp; Uygula
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRMATION MODAL (No browser confirm/alert) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="panel rounded-2xl w-full max-w-sm p-5 border border-white/15">
+      <h3 id="confirm-title" class="text-base font-bold text-chalk">Onay Gerekli</h3>
+      <p id="confirm-message" class="text-sm text-steel mt-2 leading-relaxed"></p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="confirm-cancel" class="btn-tactile text-xs font-medium px-4 py-2 rounded-lg bg-gunmetal-800 hover:bg-gunmetal-750 border border-white/10 text-steel hover:text-chalk">
+          Vazgeç
+        </button>
+        <button id="confirm-ok" class="btn-tactile text-xs font-bold px-4 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 text-gunmetal-950">
+          Onayla
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+         1. DATA & PRESETS
+      ========================================================= */
+      const STORAGE_KEY = 'atolye_mesai_state_v2';
+
+      const PRESETS = {
+        full8: {
+          name: '8 Saat Tam Mesai',
+          blocks: [
+            { id: 'b1', name: '1. Vardiya', type: 'work', duration: 120, note: 'Ağır Ders (AYT Mat / Fen)' },
+            { id: 'b2', name: 'Çay Molası', type: 'tea', duration: 20, note: 'Çayını al, ekrandan uzaklaş' },
+            { id: 'b3', name: '2. Vardiya', type: 'work', duration: 120, note: 'Soru Çözümü / TYT' },
+            { id: 'b4', name: 'Öğle Molası', type: 'lunch', duration: 70, note: 'Sağlam öğün, yemekten sonra uzanma' },
+            { id: 'b5', name: '3. Vardiya', type: 'work', duration: 120, note: 'Orta Ağırlık (Geo / Fen Pratik)' },
+            { id: 'b6', name: 'Çay Molası', type: 'tea', duration: 30, note: 'Gözleri dinlendir, kısa hava al' },
+            { id: 'b7', name: '4. Vardiya', type: 'work', duration: 120, note: 'Tekrar & Yanlış Analizi' },
+          ]
+        },
+        warmup6: {
+          name: '6 Saat Isınma',
+          blocks: [
+            { id: 'w1', name: '1. Vardiya', type: 'work', duration: 120, note: 'Ağır Ders (AYT Mat / Fen)' },
+            { id: 'w2', name: 'Çay Molası', type: 'tea', duration: 20, note: 'Kısa nefes, telefon yok' },
+            { id: 'w3', name: '2. Vardiya', type: 'work', duration: 120, note: 'Soru Çözümü / TYT' },
+            { id: 'w4', name: 'Öğle Molası', type: 'lunch', duration: 60, note: 'Yemek ve kısa dinlenme' },
+            { id: 'w5', name: '3. Vardiya', type: 'work', duration: 120, note: 'Tekrar & Yanlış Analizi' },
+          ]
+        },
+        sprint45: {
+          name: 'Hızlı Blok (4×45)',
+          blocks: [
+            { id: 's1', name: '1. Vardiya', type: 'work', duration: 45, note: 'Yüksek Odak — Konu / Test' },
+            { id: 's2', name: 'Çay Molası', type: 'tea', duration: 15, note: 'Çay tazele, omuzları gevşet' },
+            { id: 's3', name: '2. Vardiya', type: 'work', duration: 45, note: 'Soru Çözümü' },
+            { id: 's4', name: 'Öğle Molası', type: 'lunch', duration: 45, note: 'Öğün & Kısa Yürüyüş' },
+            { id: 's5', name: '3. Vardiya', type: 'work', duration: 45, note: 'Pratik & Deneme' },
+            { id: 's6', name: 'Çay Molası', type: 'tea', duration: 15, note: 'Gözleri dinlendir' },
+            { id: 's7', name: '4. Vardiya', type: 'work', duration: 45, note: 'Yanlış Analizi & Kapanış' },
+          ]
+        }
+      };
+
+      const TYPE_META = {
+        work:   { label: 'Vardiya (Ders)', badge: 'DERS',  color: 'text-brass-400',  bg: 'bg-brass-500/15',  border: 'border-brass-500/35' },
+        tea:    { label: 'Çay Molası',     badge: 'ÇAY',   color: 'text-sage-400',   bg: 'bg-sage-500/15',   border: 'border-sage-500/35' },
+        lunch:  { label: 'Öğle Molası',    badge: 'ÖĞLE',  color: 'text-copper-400', bg: 'bg-copper-500/15', border: 'border-copper-500/35' },
+        custom: { label: 'Özel Mola',      badge: 'MOLA',  color: 'text-sky-400',    bg: 'bg-sky-500/15',    border: 'border-sky-500/35' }
+      };
+
+      const USTA_QUOTES = [
+        'Çayı tazele patron, motor soğusun. Telefona yapışma, iki dakika uzağa bak.',
+        'Bir vardiya daha tezgâhtan indi. Az önce çözdüğün sorular şu an arka planda soğuyup yerine oturuyor.',
+        'Sanayide mola kutsaldır. Omuzları düşür, bir bardak su iç, makineyi dinlendir.',
+        'Öğle paydosu: Mideyi doldur ama hemen uzanma; kısa bir ev turu zihni açar.',
+        'Zil çaldıysa tezgâhı bırak. Gerçek dinlenme, sıradaki vardiyanın yakıtıdır.',
+        'Usta işi aceleye gelmez, istikrarla çıkar. Bugün de taş üstüne taş koydun.',
+        'Kafayı boşalt, odayı havalandır. Taze hava en ucuz ve en sağlam dopingdir.',
+        'Şu an masada değil, moladasın. Suçluluk yok; çayının tadını çıkar.',
+        'Makine hararet yapmadan yağlanır. Beş dakika esneme, iki saatlik odak kazandırır.',
+        'Gözler ekrandan kopsun biraz. Pencereden en uzak noktaya bak, lensler sıfırlansın.',
+        'Bir bardağın demi gibi: bilgi de dinlendikçe oturur. Sakin kal, ritim sende.',
+        'Sağlam tezgâh temiz tutulur. Mola bitmeden masadaki dağınıklığı iki saniyede topla.',
+        'Yorulmak normal, önemli olan vardiya bitmeden pes etmemek. Gayet iyi gidiyorsun.',
+        'Sıradaki vardiyanın kitabını şimdiden açıp koy; zil çalınca sıfır tereddüt.',
+        'Büyük işler tek günde değil, her gün aynı saatte tezgâha geçerek biter.',
+        'Çay soğumadan iç, su şişeni doldur. İkinci yarıya diri girelim.'
+      ];
+
+      const MICRO_TASKS = [
+        '1 büyük bardak su iç',
+        '20 sn omuz ve boyun esnet',
+        'Pencereden 20 sn uzağa bak',
+        'Sıradaki vardiyanın kitabını masaya aç',
+        'Odanın penceresini açıp havalandır',
+        'Yüzüne soğuk su çarp',
+        'Ayağa kalkıp 1 dakika yürü'
+      ];
+
+      /* =========================================================
+         2. APPLICATION STATE
+      ========================================================= */
+      let state = {
+        activePreset: 'full8',
+        blocks: structuredClone(PRESETS.full8.blocks),
+        currentIndex: 0,
+        remainingSeconds: PRESETS.full8.blocks[0].duration * 60,
+        isRunning: false,
+        isPaydos: false,
+        autoNext: false,
+        netWorkSeconds: 0,
+        completedBlockIds: [],
+        tasks: [
+          { id: 't1', text: 'AYT Matematik — 2 Test Çözümü', tag: '1. Vardiya', done: false },
+          { id: 't2', text: 'TYT Paragraf + Problem Rutini', tag: '2. Vardiya', done: false }
+        ],
+        quoteIndex: 0,
+        microTaskIndex: 0,
+        microTaskDone: false,
+        muted: false,
+        ambientType: 'off',
+        ambientVolume: 0.35
+      };
+
+      let timerInterval = null;
+      let lastTickTime = null;
+      let editorDraft = [];
+      let confirmCallback = null;
+
+      /* =========================================================
+         3. WEB AUDIO API PROCEDURAL SOUND ENGINE
+      ========================================================= */
+      const SoundEngine = (() => {
+        let ctx = null;
+        let ambientNodes = [];
+        let clockInterval = null;
+
+        function ensureContext() {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        function playClick() {
+          if (state.muted) return;
+          const c = ensureContext();
+          if (!c) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(620, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.035);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + 0.045);
+        }
+
+        function playWorkBell() {
+          if (state.muted) return;
+          const c = ensureContext();
+          if (!c) return;
+          const now = c.currentTime;
+          // Warm resonant brass workshop bell (fundamental + inharmonic partials)
+          const freqs = [440, 880, 1318.5, 1760];
+          const gains = [0.22, 0.12, 0.07, 0.04];
+          freqs.forEach((f, i) => {
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = i === 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(f, now);
+            g.gain.setValueAtTime(gains[i], now);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + 2.2 - i * 0.3);
+            osc.connect(g);
+            g.connect(c.destination);
+            osc.start(now);
+            osc.stop(now + 2.3);
+          });
+        }
+
+        function playBreakEndChime() {
+          if (state.muted) return;
+          const c = ensureContext();
+          if (!c) return;
+          const now = c.currentTime;
+          // Clean double chime
+          [0, 0.22].forEach((offset, idx) => {
+            const osc = c.createOscillator();
+            const g = c.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(idx === 0 ? 587.33 : 880, now + offset);
+            g.gain.setValueAtTime(0.18, now + offset);
+            g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.9);
+            osc.connect(g);
+            g.connect(c.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.95);
+          });
+        }
+
+        function playTeaClink() {
+          if (state.muted) return;
+          const c = ensureContext();
+          if (!c) return;
+          const now = c.currentTime;
+          // Authentic Turkish glass + teaspoon clink (3 quick delicate pings)
+          [0, 0.16, 0.34].forEach((delay, idx) => {
+            const base = 2650 + idx * 140;
+            [base, base * 1.48].forEach((f, j) => {
+              const osc = c.createOscillator();
+              const g = c.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(f, now + delay);
+              g.gain.setValueAtTime(j === 0 ? 0.11 : 0.05, now + delay);
+              g.gain.exponentialRampToValueAtTime(0.0008, now + delay + 0.22);
+              osc.connect(g);
+              g.connect(c.destination);
+              osc.start(now + delay);
+              osc.stop(now + delay + 0.24);
+            });
+          });
+        }
+
+        function stopAmbient() {
+          ambientNodes.forEach(n => {
+            try { if (n.stop) n.stop(); } catch (_) {}
+            try { if (n.disconnect) n.disconnect(); } catch (_) {}
+          });
+          ambientNodes = [];
+          if (clockInterval) {
+            clearInterval(clockInterval);
+            clockInterval = null;
+          }
+        }
+
+        function createNoiseBuffer(c, type) {
+          const bufferSize = c.sampleRate * 2;
+          const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+          const data = buffer.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            if (type === 'brown') {
+              data[i] = (lastOut + 0.02 * white) / 1.02;
+              lastOut = data[i];
+              data[i] *= 3.2;
+            } else {
+              // Pinkish/soft rain noise
+              data[i] = (lastOut + 0.08 * white) / 1.08;
+              lastOut = data[i];
+              data[i] *= 1.8;
+            }
+          }
+          return buffer;
+        }
+
+        function startAmbient(type, volume) {
+          stopAmbient();
+          if (type === 'off' || state.muted) return;
+          const c = ensureContext();
+          if (!c) return;
+
+          if (type === 'rain' || type === 'workshop') {
+            const src = c.createBufferSource();
+            src.buffer = createNoiseBuffer(c, type === 'workshop' ? 'brown' : 'rain');
+            src.loop = true;
+
+            const filter = c.createBiquadFilter();
+            filter.type = type === 'workshop' ? 'lowpass' : 'bandpass';
+            filter.frequency.value = type === 'workshop' ? 220 : 950;
+            filter.Q.value = type === 'workshop' ? 0.7 : 0.6;
+
+            const gain = c.createGain();
+            gain.gain.value = volume * (type === 'workshop' ? 0.45 : 0.28);
+
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(c.destination);
+            src.start();
+            ambientNodes.push(src, filter, gain);
+          } else if (type === 'clock') {
+            let tick = true;
+            const doTick = () => {
+              if (state.muted || state.ambientType !== 'clock') return;
+              const now = c.currentTime;
+              const osc = c.createOscillator();
+              const g = c.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(tick ? 1150 : 880, now);
+              osc.frequency.exponentialRampToValueAtTime(200, now + 0.02);
+              g.gain.setValueAtTime(volume * 0.18, now);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 0.025);
+              osc.connect(g);
+              g.connect(c.destination);
+              osc.start(now);
+              osc.stop(now + 0.03);
+              tick = !tick;
+            };
+            doTick();
+            clockInterval = setInterval(doTick, 1000);
+          }
+        }
+
+        return { playClick, playWorkBell, playBreakEndChime, playTeaClink, startAmbient, stopAmbient };
+      })();
+
+      /* =========================================================
+         4. PERSISTENCE
+      ========================================================= */
+      function saveState() {
+        try {
+          const toSave = {
+            ...state,
+            isRunning: false // always load paused to prevent runaway clock
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        } catch (_) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.blocks) && parsed.blocks.length > 0) {
+            state = { ...state, ...parsed, isRunning: false };
+            if (state.currentIndex >= state.blocks.length) {
+              state.currentIndex = 0;
+            }
+          }
+        } catch (_) {}
+      }
+
+      /* =========================================================
+         5. FORMATTING & HELPERS
+      ========================================================= */
+      function formatTime(totalSeconds) {
+        const s = Math.max(0, Math.floor(totalSeconds));
+        const hrs = Math.floor(s / 3600);
+        const mins = Math.floor((s % 3600) / 60);
+        const secs = s % 60;
+        const pad = n => String(n).padStart(2, '0');
+        return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+      }
+
+      function formatHMS(totalSeconds) {
+        const s = Math.max(0, Math.floor(totalSeconds));
+        const hrs = Math.floor(s / 3600);
+        const mins = Math.floor((s % 3600) / 60);
+        const secs = s % 60;
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+      }
+
+      function formatClock(date) {
+        return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function showToast(msg) {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto bg-gunmetal-800 border border-brass-500/40 text-chalk text-xs font-medium px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2';
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-brass-400"></span><span>${msg}</span>`;
+        container.appendChild(el);
+        requestAnimationFrame(() => {
+          el.classList.remove('opacity-0', 'translate-y-2');
+        });
+        setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => el.remove(), 300);
+        }, 2800);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        confirmCallback = onConfirm;
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        const modal = document.getElementById('confirm-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      function sendBrowserNotification(title, body) {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification(title, { body });
+          } catch (_) {}
+        }
+      }
+
+      /* =========================================================
+         6. SVG STAGE ARTWORK (WORK / TEA / LUNCH / CUSTOM)
+      ========================================================= */
+      function renderSvgStage(type) {
+        const stage = document.getElementById('svg-stage');
+        if (type === 'work') {
+          stage.innerHTML = `
+            <div class="flex items-center justify-center gap-1" title="Atölye Vardiya Çarkı">
+              <svg class="w-14 h-14 text-brass-400 drop-shadow-[0_0_12px_rgba(230,159,69,0.35)]" viewBox="0 0 100 100" fill="none">
+                <g class="gear-spin">
+                  <path d="M50 18 L54 18 L56 24 A26 26 0 0 1 63 27 L69 23 L73 27 L69 33 A26 26 0 0 1 72 40 L78 42 L78 48 L72 50 A26 26 0 0 1 69 57 L73 63 L69 67 L63 63 A26 26 0 0 1 56 66 L54 72 L46 72 L44 66 A26 26 0 0 1 37 63 L31 67 L27 63 L31 57 A26 26 0 0 1 28 50 L22 48 L22 42 L28 40 A26 26 0 0 1 31 33 L27 27 L31 23 L37 27 A26 26 0 0 1 44 24 L46 18 Z"
+                    stroke="currentColor" stroke-width="3" fill="rgba(230,159,69,0.12)" stroke-linejoin="round"/>
+                  <circle cx="50" cy="45" r="10" stroke="currentColor" stroke-width="3" fill="#121518"/>
+                  <circle cx="50" cy="45" r="3.5" fill="currentColor"/>
+                </g>
+              </svg>
+            </div>`;
+        } else if (type === 'tea') {
+          stage.innerHTML = `
+            <button id="interactive-tea-btn" type="button" title="Çayı Karıştır!" class="group relative cursor-pointer focus:outline-none transition-transform hover:scale-105 active:scale-95">
+              <svg class="w-20 h-16" viewBox="0 0 200 150" fill="none">
+                <!-- Steam -->
+                <path class="steam-1" d="M84 42 Q78 28 86 16" stroke="#a7e6c9" stroke-width="3.5" stroke-linecap="round" opacity="0.6"/>
+                <path class="steam-2" d="M100 38 Q108 22 98 10" stroke="#f3b65e" stroke-width="3.5" stroke-linecap="round" opacity="0.65"/>
+                <path class="steam-3" d="M116 42 Q122 28 114 16" stroke="#a7e6c9" stroke-width="3.5" stroke-linecap="round" opacity="0.6"/>
+
+                <!-- Saucer -->
+                <ellipse cx="100" cy="128" rx="56" ry="12" fill="#222830" stroke="#52c493" stroke-width="2.5"/>
+                <ellipse cx="100" cy="126" rx="34" ry="6" fill="#161a1f" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+
+                <!-- Spoon -->
+                <g id="tea-spoon-group">
+                  <line x1="108" y1="74" x2="128" y2="34" stroke="#d4dbe3" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="129" cy="32" r="4" fill="#d4dbe3"/>
+                </g>
+
+                <!-- Ince Belli Glass Body -->
+                <path d="M76 54 C76 74, 83 82, 80 98 C77 112, 82 124, 100 124 C118 124, 123 112, 120 98 C117 82, 124 74, 124 54 Z"
+                  fill="rgba(255,255,255,0.06)" stroke="#d7e0ea" stroke-width="3"/>
+
+                <!-- Rich Turkish Tea Liquid -->
+                <path d="M79 68 C80 80, 85 86, 82 99 C80 110, 84 121, 100 121 C116 121, 120 110, 118 99 C115 86, 120 80, 121 68 Z"
+                  fill="url(#teaGrad)"/>
+
+                <!-- Tea Top Rim & Ripple -->
+                <ellipse cx="100" cy="68" rx="21" ry="4.5" fill="#c74b1a" opacity="0.9"/>
+                <ellipse class="tea-ripple-ring" cx="100" cy="68" rx="14" ry="3" stroke="#f3b65e" stroke-width="2" opacity="0"/>
+
+                <!-- Glass Rim & Highlight -->
+                <ellipse cx="100" cy="54" rx="24" ry="5" stroke="#d7e0ea" stroke-width="2.5" fill="rgba(255,255,255,0.04)"/>
+                <path d="M84 62 C84 74, 88 82, 86 96" stroke="rgba(255,255,255,0.35)" stroke-width="2.5" stroke-linecap="round"/>
+
+                <defs>
+                  <linearGradient id="teaGrad" x1="100" y1="68" x2="100" y2="121" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#d95b26"/>
+                    <stop offset="55%" stop-color="#9e2a12"/>
+                    <stop offset="100%" stop-color="#5c1508"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </button>`;
+
+          const teaBtn = document.getElementById('interactive-tea-btn');
+          if (teaBtn) {
+            teaBtn.addEventListener('click', () => {
+              SoundEngine.playTeaClink();
+              teaBtn.classList.remove('stirring');
+              void teaBtn.offsetWidth;
+              teaBtn.classList.add('stirring');
+              cycleQuote();
+            });
+          }
+        } else if (type === 'lunch') {
+          stage.innerHTML = `
+            <div class="flex items-center justify-center" title="Öğle Molası — Afiyet Olsun">
+              <svg class="w-20 h-16" viewBox="0 0 200 140" fill="none">
+                <path class="steam-1" d="M78 44 Q72 28 80 16" stroke="#f3b65e" stroke-width="3.5" stroke-linecap="round" opacity="0.65"/>
+                <path class="steam-2" d="M100 40 Q108 22 98 10" stroke="#e88b5a" stroke-width="3.5" stroke-linecap="round" opacity="0.7"/>
+                <path class="steam-3" d="M122 44 Q128 28 120 16" stroke="#f3b65e" stroke-width="3.5" stroke-linecap="round" opacity="0.65"/>
+                <!-- Warm Bowl -->
+                <path d="M46 66 H154 C152 104, 130 120, 100 120 C70 120, 48 104, 46 66 Z" fill="#232830" stroke="#e88b5a" stroke-width="3"/>
+                <ellipse cx="100" cy="66" rx="54" ry="11" fill="#c9612c" stroke="#f3b65e" stroke-width="2.5"/>
+                <rect x="78" y="120" width="44" height="7" rx="3.5" fill="#d97742"/>
+              </svg>
+            </div>`;
+        } else {
+          stage.innerHTML = `
+            <div class="flex items-center justify-center">
+              <svg class="w-12 h-12 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15 15"></polyline>
+              </svg>
+            </div>`;
+        }
+      }
+
+      /* =========================================================
+         7. UI RENDERING
+      ========================================================= */
+      function getCurrentBlock() {
+        return state.blocks[state.currentIndex] || state.blocks[0];
+      }
+
+      function renderAll() {
+        const block = getCurrentBlock();
+        const mode = state.isPaydos ? 'paydos' : block.type;
+        document.body.setAttribute('data-mode', mode);
+        document.getElementById('timer-card').classList.toggle('is-running', state.isRunning);
+
+        // Active vs Paydos View
+        document.getElementById('active-timer-view').classList.toggle('hidden', state.isPaydos);
+        document.getElementById('paydos-view').classList.toggle('hidden', !state.isPaydos);
+
+        // Status LED & Label
+        const led = document.getElementById('status-led');
+        const statusText = document.getElementById('status-text');
+        if (state.isPaydos) {
+          led.className = 'led led-running';
+          statusText.textContent = 'MESAİ TAMAMLANDI • PAYDOS';
+        } else if (state.isRunning) {
+          led.className = 'led led-running';
+          statusText.textContent = block.type === 'work' ? 'TEZGÂH AÇIK • AKTİF VARDİYA' : 'MOLA AKTİF • DİNLENME';
+        } else if (state.remainingSeconds < block.duration * 60) {
+          led.className = 'led led-paused';
+          statusText.textContent = 'DURAKLATILDI';
+        } else {
+          led.className = 'led led-idle';
+          statusText.textContent = 'HAZIR • BEKLEMEDE';
+        }
+
+        // Step Badge & Block Info
+        document.getElementById('block-step-badge').textContent = `BLOK ${state.currentIndex + 1} / ${state.blocks.length}`;
+        document.getElementById('block-type-label').textContent = TYPE_META[block.type]?.label || 'BLOK';
+        document.getElementById('current-block-name').textContent = block.name;
+        document.getElementById('current-block-note').textContent = block.note || 'Odaklı çalışma';
+        document.getElementById('timer-subinfo').textContent = `${block.duration} DK PLANLI`;
+
+        // Timer Digits & Ring
+        const totalBlockSecs = Math.max(1, block.duration * 60);
+        const displayStr = formatTime(state.remainingSeconds);
+        document.getElementById('timer-display').textContent = displayStr;
+
+        const circumference = 2 * Math.PI * 118; // ~741.4
+        const progress = Math.min(1, Math.max(0, 1 - state.remainingSeconds / totalBlockSecs));
+        const ring = document.getElementById('progress-ring');
+        ring.style.strokeDasharray = `${circumference}`;
+        ring.style.strokeDashoffset = `${circumference * (1 - progress)}`;
+
+        // Play / Pause Button
+        document.getElementById('icon-play').classList.toggle('hidden', state.isRunning);
+        document.getElementById('icon-pause').classList.toggle('hidden', !state.isRunning);
+        document.getElementById('start-pause-text').textContent = state.isRunning ? 'DURAKLAT' : 'BAŞLAT';
+
+        // Break Companion Card (visible on tea/lunch/custom breaks)
+        const isBreak = !state.isPaydos && block.type !== 'work';
+        document.getElementById('break-companion').classList.toggle('hidden', !isBreak);
+        document.getElementById('tea-stir-hint').classList.toggle('hidden', block.type !== 'tea');
+        renderBreakCompanion();
+
+        // SVG Stage (only re-render if type changed)
+        const stage = document.getElementById('svg-stage');
+        if (stage.dataset.renderedType !== block.type) {
+          stage.dataset.renderedType = block.type;
+          renderSvgStage(block.type);
+        }
+
+        // Preset Buttons Highlight
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          const isActive = btn.dataset.preset === state.activePreset;
+          btn.classList.toggle('border-brass-500/60', isActive);
+          btn.classList.toggle('bg-brass-500/15', isActive);
+          btn.classList.toggle('text-brass-400', isActive);
+        });
+
+        // Auto Next Checkbox
+        document.getElementById('toggle-auto-next').checked = state.autoNext;
+
+        // Ambient Controls
+        document.getElementById('ambient-select').value = state.ambientType;
+        document.getElementById('ambient-volume').value = state.ambientVolume;
+        document.getElementById('icon-sound-on').classList.toggle('hidden', state.muted);
+        document.getElementById('icon-sound-off').classList.toggle('hidden', !state.muted);
+
+        // Paydos Summary
+        if (state.isPaydos) {
+          const totalWorkShifts = state.blocks.filter(b => b.type === 'work').length;
+          const doneWorkShifts = state.blocks.filter(b => b.type === 'work' && state.completedBlockIds.includes(b.id)).length;
+          const doneTasks = state.tasks.filter(t => t.done).length;
+          document.getElementById('paydos-net-work').textContent = formatHMS(state.netWorkSeconds);
+          document.getElementById('paydos-shifts').textContent = `${doneWorkShifts} / ${totalWorkShifts}`;
+          document.getElementById('paydos-tasks').textContent = `${doneTasks} / ${state.tasks.length}`;
+        }
+
+        // Live Document Title
+        if (state.isPaydos) {
+          document.title = 'PAYDOS • ATÖLYE MESAİ';
+        } else {
+          document.title = `${displayStr} • ${block.name} — ATÖLYE MESAİ`;
+        }
+
+        renderPuantaj();
+        renderTimeline();
+        renderTasks();
+      }
+
+      function renderBreakCompanion() {
+        document.getElementById('usta-quote-text').textContent = `"${USTA_QUOTES[state.quoteIndex % USTA_QUOTES.length]}"`;
+        document.getElementById('micro-task-text').textContent = MICRO_TASKS[state.microTaskIndex % MICRO_TASKS.length];
+        const checkEl = document.getElementById('micro-task-check');
+        if (state.microTaskDone) {
+          checkEl.textContent = '✓';
+          checkEl.classList.add('bg-[var(--accent-bright)]');
+        } else {
+          checkEl.textContent = '';
+          checkEl.classList.remove('bg-[var(--accent-bright)]');
+        }
+      }
+
+      function renderPuantaj() {
+        const plannedWorkMins = state.blocks.filter(b => b.type === 'work').reduce((acc, b) => acc + b.duration, 0);
+        const totalWorkShifts = state.blocks.filter(b => b.type === 'work').length;
+        const completedWorkShifts = state.blocks.filter(b => b.type === 'work' && state.completedBlockIds.includes(b.id)).length;
+
+        document.getElementById('stat-net-work').textContent = formatHMS(state.netWorkSeconds);
+        const pH = Math.floor(plannedWorkMins / 60);
+        const pM = plannedWorkMins % 60;
+        document.getElementById('stat-planned-work').textContent = `${String(pH).padStart(2, '0')}:${String(pM).padStart(2, '0')}`;
+        document.getElementById('stat-completed-shifts').textContent = `${completedWorkShifts} / ${totalWorkShifts}`;
+
+        // Projected Finish Time (Tahmini Paydos)
+        if (state.isPaydos) {
+          document.getElementById('stat-eta').textContent = 'BİTTİ';
+        } else {
+          let remainingTotalSecs = state.remainingSeconds;
+          for (let i = state.currentIndex + 1; i < state.blocks.length; i++) {
+            remainingTotalSecs += state.blocks[i].duration * 60;
+          }
+          const etaDate = new Date(Date.now() + remainingTotalSecs * 1000);
+          document.getElementById('stat-eta').textContent = formatClock(etaDate);
+        }
+      }
+
+      function renderTimeline() {
+        const list = document.getElementById('timeline-list');
+        list.innerHTML = '';
+
+        // Compute projected start/end times from now for current & future blocks
+        let cursorMs = Date.now();
+
+        state.blocks.forEach((b, idx) => {
+          const meta = TYPE_META[b.type] || TYPE_META.work;
+          const isCurrent = !state.isPaydos && idx === state.currentIndex;
+          const isDone = state.isPaydos || state.completedBlockIds.includes(b.id) || idx < state.currentIndex;
+
+          let timeRange = '';
+          if (idx >= state.currentIndex && !state.isPaydos) {
+            const durMs = (idx === state.currentIndex ? state.remainingSeconds : b.duration * 60) * 1000;
+            const startStr = formatClock(new Date(cursorMs));
+            const endStr = formatClock(new Date(cursorMs + durMs));
+            timeRange = `${startStr}–${endStr}`;
+            cursorMs += durMs;
+          } else {
+            timeRange = `${b.duration} dk`;
+          }
+
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = `w-full text-left rounded-xl px-3 py-2.5 border transition-all flex items-center justify-between gap-2.5 ${
+            isCurrent
+              ? 'bg-gunmetal-750 border-[var(--accent)]/60 shadow-[0_0_16px_var(--accent-soft)]'
+              : isDone
+                ? 'bg-gunmetal-900/50 border-white/5 opacity-65 hover:opacity-90'
+                : 'bg-gunmetal-900/80 border-white/8 hover:border-white/20 hover:bg-gunmetal-800'
+          }`;
+
+          item.innerHTML = `
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-6 h-6 rounded-md flex items-center justify-center text-[11px] font-mono font-bold shrink-0 ${
+                isDone ? 'bg-sage-500/20 text-sage-400' : isCurrent ? 'bg-[var(--accent)] text-gunmetal-950' : 'bg-white/5 text-steel'
+              }">
+                ${isDone ? '✓' : idx + 1}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs sm:text-sm font-semibold text-chalk truncate">${b.name}</span>
+                  <span class="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded ${meta.bg} ${meta.color} border ${meta.border}">${meta.badge}</span>
+                </div>
+                <div class="text-[11px] text-steel truncate mt-0.5">${b.note || ''}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-mono text-xs font-semibold ${isCurrent ? 'text-[var(--accent-bright)]' : 'text-chalk/80'}">${b.duration} dk</div>
+              <div class="font-mono text-[10px] text-steel">${timeRange}</div>
+            </div>
+          `;
+
+          item.addEventListener('click', () => jumpToBlock(idx));
+          list.appendChild(item);
+        });
+      }
+
+      function renderTasks() {
+        const list = document.getElementById('task-list');
+        if (state.tasks.length === 0) {
+          list.innerHTML = `<div class="text-center py-5 text-xs text-steel/70 border border-dashed border-white/10 rounded-xl">Henüz iş emri yok. Yukarıdan ekleyebilirsin.</div>`;
+          return;
+        }
+        list.innerHTML = '';
+        state.tasks.forEach(task => {
+          const row = document.createElement('div');
+          row.className = `flex items-center justify-between gap-2 px-3 py-2 rounded-xl border transition-colors ${
+            task.done ? 'bg-gunmetal-900/40 border-white/5 opacity-60' : 'bg-gunmetal-900/90 border-white/8'
+          }`;
+          row.innerHTML = `
+            <label class="flex items-center gap-2.5 flex-1 min-w-0 cursor-pointer">
+              <input type="checkbox" ${task.done ? 'checked' : ''} class="w-4 h-4 accent-brass-500 rounded cursor-pointer shrink-0" />
+              <span class="text-xs sm:text-sm truncate ${task.done ? 'line-through text-steel' : 'text-chalk'}">${escapeHtml(task.text)}</span>
+            </label>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-steel">${escapeHtml(task.tag)}</span>
+              <button type="button" title="Sil" class="text-steel hover:text-red-400 p-1 transition-colors">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </div>
+          `;
+          row.querySelector('input').addEventListener('change', (e) => {
+            SoundEngine.playClick();
+            task.done = e.target.checked;
+            saveState();
+            renderTasks();
+          });
+          row.querySelector('button').addEventListener('click', () => {
+            SoundEngine.playClick();
+            state.tasks = state.tasks.filter(t => t.id !== task.id);
+            saveState();
+            renderTasks();
+          });
+          list.appendChild(row);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      /* =========================================================
+         8. TIMER ENGINE
+      ========================================================= */
+      function startTimer() {
+        if (state.isPaydos || state.isRunning) return;
+        state.isRunning = true;
+        lastTickTime = Date.now();
+        SoundEngine.playClick();
+
+        timerInterval = setInterval(() => {
+          const now = Date.now();
+          const delta = Math.floor((now - lastTickTime) / 1000);
+          if (delta < 1) return;
+          lastTickTime += delta * 1000;
+
+          const block = getCurrentBlock();
+          state.remainingSeconds = Math.max(0, state.remainingSeconds - delta);
+
+          // Anti-"Sahte Mesai": only increment netWorkSeconds while an active 'work' block is running
+          if (block.type === 'work') {
+            state.netWorkSeconds += delta;
+          }
+
+          if (state.remainingSeconds <= 0) {
+            handleBlockComplete();
+          } else {
+            renderAll();
+          }
+        }, 250);
+
+        renderAll();
+      }
+
+      function pauseTimer(silent = false) {
+        if (!state.isRunning) return;
+        state.isRunning = false;
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        if (!silent) SoundEngine.playClick();
+        saveState();
+        renderAll();
+      }
+
+      function handleBlockComplete() {
+        pauseTimer(true);
+        const finishedBlock = getCurrentBlock();
+        if (!state.completedBlockIds.includes(finishedBlock.id)) {
+          state.completedBlockIds.push(finishedBlock.id);
+        }
+
+        if (finishedBlock.type === 'work') {
+          SoundEngine.playWorkBell();
+          sendBrowserNotification('Vardiya Tamamlandı!', `${finishedBlock.name} bitti. Şimdi mola zamanı.`);
+        } else {
+          SoundEngine.playBreakEndChime();
+          sendBrowserNotification('Mola Bitti!', `${finishedBlock.name} tamamlandı. Tezgâha dönme vakti.`);
+        }
+
+        if (state.currentIndex < state.blocks.length - 1) {
+          state.currentIndex += 1;
+          const nextBlock = getCurrentBlock();
+          state.remainingSeconds = nextBlock.duration * 60;
+          if (nextBlock.type !== 'work') {
+            state.microTaskDone = false;
+            state.microTaskIndex = (state.microTaskIndex + 1) % MICRO_TASKS.length;
+            state.quoteIndex = (state.quoteIndex + 1) % USTA_QUOTES.length;
+          }
+          showToast(`Sıradaki blok: ${nextBlock.name}`);
+          saveState();
+          renderAll();
+          if (state.autoNext) {
+            startTimer();
+          }
+        } else {
+          // All blocks finished -> PAYDOS!
+          state.isPaydos = true;
+          SoundEngine.playWorkBell();
+          sendBrowserNotification('PAYDOS!', 'Bugünkü tüm vardiyaları tamamladın. Tebrikler!');
+          saveState();
+          renderAll();
+        }
+      }
+
+      function jumpToBlock(idx) {
+        if (idx < 0 || idx >= state.blocks.length) return;
+        const doJump = () => {
+          pauseTimer(true);
+          state.isPaydos = false;
+          state.currentIndex = idx;
+          state.remainingSeconds = state.blocks[idx].duration * 60;
+          state.microTaskDone = false;
+          SoundEngine.playClick();
+          saveState();
+          renderAll();
+        };
+
+        if (state.isRunning && idx !== state.currentIndex) {
+          openConfirm(
+            'Aktif Bloktan Geçiş',
+            `Şu an "${getCurrentBlock().name}" devam ediyor. "${state.blocks[idx].name}" bloğuna geçmek istiyor musun?`,
+            doJump
+          );
+        } else {
+          doJump();
+        }
+      }
+
+      function cycleQuote() {
+        state.quoteIndex = (state.quoteIndex + 1) % USTA_QUOTES.length;
+        renderBreakCompanion();
+      }
+
+      /* =========================================================
+         9. SHIFT EDITOR MODAL
+      ========================================================= */
+      function openEditor() {
+        SoundEngine.playClick();
+        editorDraft = structuredClone(state.blocks);
+        renderEditorList();
+        const modal = document.getElementById('editor-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeEditor() {
+        const modal = document.getElementById('editor-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function renderEditorList() {
+        const container = document.getElementById('editor-list');
+        container.innerHTML = '';
+
+        editorDraft.forEach((b, idx) => {
+          const card = document.createElement('div');
+          card.className = 'panel-inset rounded-xl p-3.5 border border-white/10 flex flex-col gap-3';
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-bold text-steel bg-white/5 px-2 py-0.5 rounded">#${idx + 1}</span>
+                <select data-field="type" class="bg-gunmetal-800 border border-white/10 rounded-lg px-2.5 py-1 text-xs text-chalk focus:outline-none">
+                  <option value="work" ${b.type === 'work' ? 'selected' : ''}>Vardiya (Ders)</option>
+                  <option value="tea" ${b.type === 'tea' ? 'selected' : ''}>Çay Molası</option>
+                  <option value="lunch" ${b.type === 'lunch' ? 'selected' : ''}>Öğle Molası</option>
+                  <option value="custom" ${b.type === 'custom' ? 'selected' : ''}>Özel Mola</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="up" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded bg-gunmetal-800 hover:bg-gunmetal-700 text-steel hover:text-chalk disabled:opacity-30" title="Yukarı Taşı">↑</button>
+                <button type="button" data-action="down" ${idx === editorDraft.length - 1 ? 'disabled' : ''} class="p-1.5 rounded bg-gunmetal-800 hover:bg-gunmetal-700 text-steel hover:text-chalk disabled:opacity-30" title="Aşağı Taşı">↓</button>
+                <button type="button" data-action="dup" class="px-2 py-1 rounded bg-gunmetal-800 hover:bg-gunmetal-700 text-[11px] text-steel hover:text-chalk" title="Kopyala">Kopyala</button>
+                <button type="button" data-action="del" ${editorDraft.length <= 1 ? 'disabled' : ''} class="px-2 py-1 rounded bg-red-500/10 hover:bg-red-500/20 text-[11px] text-red-400 disabled:opacity-30" title="Sil">Sil</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-4">
+                <label class="block text-[10px] font-mono uppercase text-steel mb-1">Blok Adı</label>
+                <input data-field="name" type="text" value="${escapeHtml(b.name)}" class="w-full bg-gunmetal-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-chalk focus:outline-none focus:border-brass-500/70" />
+              </div>
+              <div class="sm:col-span-3">
+                <label class="block text-[10px] font-mono uppercase text-steel mb-1">Süre (dk)</label>
+                <input data-field="duration" type="number" min="1" max="360" value="${b.duration}" class="w-full bg-gunmetal-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs font-mono text-chalk focus:outline-none focus:border-brass-500/70" />
+              </div>
+              <div class="sm:col-span-5">
+                <label class="block text-[10px] font-mono uppercase text-steel mb-1">Not / Ders</label>
+                <input data-field="note" type="text" value="${escapeHtml(b.note || '')}" class="w-full bg-gunmetal-800 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-chalk focus:outline-none focus:border-brass-500/70" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-mono text-steel mr-1">Hızlı Süre:</span>
+              ${[15, 20, 30, 45, 60, 70, 90, 120].map(m =>
+                `<button type="button" data-quick="${m}" class="text-[10px] font-mono px-2 py-0.5 rounded border ${b.duration === m ? 'border-brass-500 text-brass-400 bg-brass-500/15' : 'border-white/10 bg-gunmetal-800 text-steel hover:text-chalk'}">${m}dk</button>`
+              ).join('')}
+            </div>
+          `;
+
+          card.querySelector('[data-field="type"]').addEventListener('change', e => {
+            editorDraft[idx].type = e.target.value;
+          });
+          card.querySelector('[data-field="name"]').addEventListener('input', e => {
+            editorDraft[idx].name = e.target.value;
+          });
+          card.querySelector('[data-field="duration"]').addEventListener('input', e => {
+            editorDraft[idx].duration = Math.max(1, Math.min(360, parseInt(e.target.value, 10) || 1));
+          });
+          card.querySelector('[data-field="note"]').addEventListener('input', e => {
+            editorDraft[idx].note = e.target.value;
+          });
+          card.querySelectorAll('[data-quick]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              editorDraft[idx].duration = parseInt(btn.dataset.quick, 10);
+              renderEditorList();
+            });
+          });
+
+          card.querySelector('[data-action="up"]').addEventListener('click', () => {
+            if (idx > 0) {
+              [editorDraft[idx - 1], editorDraft[idx]] = [editorDraft[idx], editorDraft[idx - 1]];
+              renderEditorList();
+            }
+          });
+          card.querySelector('[data-action="down"]').addEventListener('click', () => {
+            if (idx < editorDraft.length - 1) {
+              [editorDraft[idx + 1], editorDraft[idx]] = [editorDraft[idx], editorDraft[idx + 1]];
+              renderEditorList();
+            }
+          });
+          card.querySelector('[data-action="dup"]').addEventListener('click', () => {
+            const copy = { ...editorDraft[idx], id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6) };
+            editorDraft.splice(idx + 1, 0, copy);
+            renderEditorList();
+          });
+          card.querySelector('[data-action="del"]').addEventListener('click', () => {
+            if (editorDraft.length > 1) {
+              editorDraft.splice(idx, 1);
+              renderEditorList();
+            }
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      /* =========================================================
+         10. EVENT LISTENERS
+      ========================================================= */
+      function bindEvents() {
+        // Start / Pause
+        document.getElementById('btn-start-pause').addEventListener('click', () => {
+          state.isRunning ? pauseTimer() : startTimer();
+        });
+
+        // Spacebar shortcut (when not typing in an input)
+        document.addEventListener('keydown', (e) => {
+          if (e.code === 'Space' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+            const editorOpen = !document.getElementById('editor-modal').classList.contains('hidden');
+            const confirmOpen = !document.getElementById('confirm-modal').classList.contains('hidden');
+            if (!editorOpen && !confirmOpen && !state.isPaydos) {
+              e.preventDefault();
+              state.isRunning ? pauseTimer() : startTimer();
+            }
+          }
+        });
+
+        // Reset current block
+        document.getElementById('btn-reset').addEventListener('click', () => {
+          pauseTimer(true);
+          state.remainingSeconds = getCurrentBlock().duration * 60;
+          SoundEngine.playClick();
+          saveState();
+          renderAll();
+          showToast('Mevcut blok sıfırlandı');
+        });
+
+        // Prev / Next block
+        document.getElementById('btn-prev').addEventListener('click', () => {
+          if (state.currentIndex > 0) jumpToBlock(state.currentIndex - 1);
+        });
+        document.getElementById('btn-next').addEventListener('click', () => {
+          if (state.currentIndex < state.blocks.length - 1) jumpToBlock(state.currentIndex + 1);
+        });
+
+        // +5 / -5 min adjustments
+        document.getElementById('btn-plus5').addEventListener('click', () => {
+          SoundEngine.playClick();
+          state.remainingSeconds += 300;
+          saveState();
+          renderAll();
+        });
+        document.getElementById('btn-minus5').addEventListener('click', () => {
+          SoundEngine.playClick();
+          state.remainingSeconds = Math.max(60, state.remainingSeconds - 300);
+          saveState();
+          renderAll();
+        });
+
+        // Auto Next toggle
+        document.getElementById('toggle-auto-next').addEventListener('change', (e) => {
+          state.autoNext = e.target.checked;
+          saveState();
+        });
+
+        // Presets
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.preset;
+            const applyPreset = () => {
+              pauseTimer(true);
+              state.activePreset = key;
+              state.blocks = structuredClone(PRESETS[key].blocks);
+              state.currentIndex = 0;
+              state.remainingSeconds = state.blocks[0].duration * 60;
+              state.isPaydos = false;
+              state.completedBlockIds = [];
+              SoundEngine.playClick();
+              saveState();
+              renderAll();
+              showToast(`Şablon yüklendi: ${PRESETS[key].name}`);
+            };
+            if (state.isRunning) {
+              openConfirm('Şablon Değiştir', 'Aktif zamanlayıcı durdurulup yeni şablona geçilecek. Onaylıyor musun?', applyPreset);
+            } else {
+              applyPreset();
+            }
+          });
+        });
+
+        // Quote refresh & Micro Task
+        document.getElementById('btn-next-quote').addEventListener('click', () => {
+          SoundEngine.playClick();
+          cycleQuote();
+        });
+        document.getElementById('btn-micro-task').addEventListener('click', () => {
+          SoundEngine.playClick();
+          state.microTaskDone = !state.microTaskDone;
+          renderBreakCompanion();
+          if (state.microTaskDone) showToast('Mola görevi tamamlandı!');
+        });
+
+        // Restart day from Paydos
+        document.getElementById('btn-restart-day').addEventListener('click', () => {
+          SoundEngine.playClick();
+          state.isPaydos = false;
+          state.currentIndex = 0;
+          state.remainingSeconds = state.blocks[0].duration * 60;
+          state.completedBlockIds = [];
+          state.netWorkSeconds = 0;
+          saveState();
+          renderAll();
+        });
+
+        // Reset Puantaj
+        document.getElementById('btn-reset-puantaj').addEventListener('click', () => {
+          openConfirm('Günü Sıfırla', 'Net odak süren ve tamamlanan vardiya kayıtların sıfırlanacak. Emin misin?', () => {
+            pauseTimer(true);
+            state.netWorkSeconds = 0;
+            state.completedBlockIds = [];
+            state.currentIndex = 0;
+            state.isPaydos = false;
+            state.remainingSeconds = state.blocks[0].duration * 60;
+            saveState();
+            renderAll();
+            showToast('Puantaj sıfırlandı');
+          });
+        });
+
+        // Tasks
+        document.getElementById('task-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('task-input');
+          const text = input.value.trim();
+          if (!text) return;
+          SoundEngine.playClick();
+          state.tasks.unshift({
+            id: 't_' + Date.now(),
+            text,
+            tag: document.getElementById('task-shift-tag').value,
+            done: false
+          });
+          input.value = '';
+          saveState();
+          renderTasks();
+        });
+
+        document.getElementById('btn-clear-done-tasks').addEventListener('click', () => {
+          SoundEngine.playClick();
+          state.tasks = state.tasks.filter(t => !t.done);
+          saveState();
+          renderTasks();
+        });
+
+        // Editor Modal
+        document.getElementById('btn-open-editor').addEventListener('click', openEditor);
+        document.getElementById('btn-open-editor-top').addEventListener('click', openEditor);
+        document.getElementById('btn-close-editor').addEventListener('click', closeEditor);
+        document.getElementById('btn-cancel-editor').addEventListener('click', closeEditor);
+
+        document.getElementById('btn-add-work').addEventListener('click', () => {
+          const workCount = editorDraft.filter(b => b.type === 'work').length + 1;
+          editorDraft.push({
+            id: 'b_' + Date.now(),
+            name: `${workCount}. Vardiya`,
+            type: 'work',
+            duration: 90,
+            note: 'Ders / Soru Çözümü'
+          });
+          renderEditorList();
+        });
+
+        document.getElementById('btn-add-break').addEventListener('click', () => {
+          editorDraft.push({
+            id: 'b_' + Date.now(),
+            name: 'Çay Molası',
+            type: 'tea',
+            duration: 20,
+            note: 'Çayını al, nefeslen'
+          });
+          renderEditorList();
+        });
+
+        document.getElementById('btn-save-editor').addEventListener('click', () => {
+          pauseTimer(true);
+          state.blocks = structuredClone(editorDraft);
+          state.activePreset = 'custom';
+          if (state.currentIndex >= state.blocks.length) state.currentIndex = 0;
+          state.remainingSeconds = state.blocks[state.currentIndex].duration * 60;
+          state.isPaydos = false;
+          SoundEngine.playClick();
+          saveState();
+          closeEditor();
+          renderAll();
+          showToast('Vardiya zinciri güncellendi');
+        });
+
+        // Confirm Modal
+        document.getElementById('confirm-cancel').addEventListener('click', closeConfirm);
+        document.getElementById('confirm-ok').addEventListener('click', () => {
+          const cb = confirmCallback;
+          closeConfirm();
+          if (cb) cb();
+        });
+
+        // Audio Controls
+        document.getElementById('btn-mute').addEventListener('click', () => {
+          state.muted = !state.muted;
+          if (state.muted) {
+            SoundEngine.stopAmbient();
+          } else if (state.ambientType !== 'off') {
+            SoundEngine.startAmbient(state.ambientType, state.ambientVolume);
+          }
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('ambient-select').addEventListener('change', (e) => {
+          state.ambientType = e.target.value;
+          if (state.ambientType === 'off') {
+            SoundEngine.stopAmbient();
+          } else {
+            state.muted = false;
+            SoundEngine.startAmbient(state.ambientType, state.ambientVolume);
+          }
+          saveState();
+          renderAll();
+        });
+
+        document.getElementById('ambient-volume').addEventListener('input', (e) => {
+          state.ambientVolume = parseFloat(e.target.value);
+          if (state.ambientType !== 'off' && !state.muted) {
+            SoundEngine.startAmbient(state.ambientType, state.ambientVolume);
+          }
+          saveState();
+        });
+
+        // Notifications
+        document.getElementById('btn-notify').addEventListener('click', () => {
+          if (!('Notification' in window)) {
+            showToast('Tarayıcın masaüstü bildirimlerini desteklemiyor');
+            return;
+          }
+          if (Notification.permission === 'granted') {
+            showToast('Masaüstü bildirimleri zaten açık');
+          } else {
+            Notification.requestPermission().then(perm => {
+              if (perm === 'granted') {
+                showToast('Bildirimler açıldı! Vardiya bitince haber vereceğim.');
+                document.getElementById('notify-label').textContent = 'Bildirim Açık';
+              }
+            });
+          }
+        });
+
+        // Zen Mode
+        document.getElementById('btn-zen').addEventListener('click', () => {
+          SoundEngine.playClick();
+          const isZen = document.body.classList.toggle('zen-mode');
+          document.getElementById('zen-label').textContent = isZen ? 'Normal Görünüm' : 'Odak Modu';
+        });
+      }
+
+      /* =========================================================
+         11. INIT
+      ========================================================= */
+      loadState();
+      bindEvents();
+      renderAll();
+
+      // Keep ETA & timeline clock fresh every 30s
+      setInterval(() => {
+        if (!state.isPaydos) {
+          renderPuantaj();
+          renderTimeline();
+        }
+      }, 30000);
+    })();
+  </script>
+</body>
+</html>
+```
